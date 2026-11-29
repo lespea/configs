@@ -444,8 +444,24 @@ hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
-hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+local mouse_window_binds = {
+	hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true }),
+	hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true }),
+}
+
+-- ...but not while the focused window is fullscreen: a stray SUPER+click in a game would
+-- grab the window and knock it out of fullscreen (WoW then resets its resolution). With
+-- the binds disabled the click passes through to the game. Maximized (mode 1) still drags.
+local function sync_mouse_window_binds()
+	local w = hl.get_active_window()
+	local enabled = not (w and (w.fullscreen or 0) >= 2)
+	for _, b in ipairs(mouse_window_binds) do
+		b:set_enabled(enabled)
+	end
+end
+for _, ev in ipairs({ "window.active", "window.fullscreen", "window.close", "workspace.active" }) do
+	hl.on(ev, sync_mouse_window_binds)
+end
 
 -- resize submap (mode)
 hl.bind(mainMod .. " + R", hl.dsp.submap("resize"))

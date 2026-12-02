@@ -93,7 +93,6 @@ experimental  = true
 
 http_timeout = "5m"
 
-npm.package_manager = "bun"
 pypi.uvx            = true
 python.compile      = false
 python.uv_venv_auto = "create|source"

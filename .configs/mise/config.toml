@@ -76,16 +76,18 @@ java = "temurin-27"
 "npm:typescript"                   = "6"
 "npm:vscode-langservers-extracted" = "latest"
 
+"npm:@mermaid-js/mermaid-cli" = { trust_policy_excludes = ["chromium-bidi"], version = "latest" }
+"npm:puppeteer"               = { trust_policy_excludes = ["chromium-bidi"], version = "latest" }
+"npm:svelte-language-server"  = { trust_policy_excludes = ["svelte@4.2.20"], version = "latest" }
+
 # Python tools
-"npm:@mermaid-js/mermaid-cli"    = "latest"
-"npm:puppeteer"                  = "latest"
-"npm:svelte-language-server"     = "latest"
 "npm:typescript-language-server" = "latest"
 "npm:typescript-svelte-plugin"   = "latest"
 "pypi:codespell"                 = "latest"
 "pypi:httpie"                    = "latest"
 "pypi:ipython"                   = "latest"
-"pypi:markitdown"                = "latest"
+
+"pypi:markitdown" = { python = "3.14", version = "latest" }
 
 [settings]
 disable_hints = ["*"]

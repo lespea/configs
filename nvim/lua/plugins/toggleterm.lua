@@ -274,7 +274,78 @@ return {
 			vim.api.nvim_command([[update]])
 		end
 
+		-- Temporarily "zoom" the right term: show its buffer in a large float on top of
+		-- the layout (the edgy split stays put). While zoom mode is on, <C-,> hides/shows
+		-- the float instead of jumping to the split.
+		local zoom = { on = false, win = nil, prev = nil }
+
+		local function zoomVisible()
+			return zoom.win ~= nil and vim.api.nvim_win_is_valid(zoom.win)
+		end
+
+		local function showZoom()
+			local cur = vim.api.nvim_get_current_win()
+			if cur ~= zoom.win then
+				zoom.prev = cur
+			end
+			if not (termRight.bufnr and vim.api.nvim_buf_is_valid(termRight.bufnr)) then
+				termRight:open()
+			end
+			local width = math.floor(vim.o.columns * 0.92)
+			local height = math.floor((vim.o.lines - vim.o.cmdheight) * 0.88)
+			zoom.win = vim.api.nvim_open_win(termRight.bufnr, true, {
+				relative = "editor",
+				width = width,
+				height = height,
+				row = math.floor((vim.o.lines - height) / 2) - 1,
+				col = math.floor((vim.o.columns - width) / 2),
+				border = "rounded",
+				title = " right term (zoomed) ",
+				title_pos = "center",
+			})
+			vim.cmd("startinsert")
+		end
+
+		local function hideZoom()
+			if zoomVisible() then
+				vim.api.nvim_win_close(zoom.win, true)
+			end
+			zoom.win = nil
+			if zoom.prev and vim.api.nvim_win_is_valid(zoom.prev) then
+				vim.api.nvim_set_current_win(zoom.prev)
+			end
+		end
+
+		local function toggleRightZoom()
+			if zoom.on then
+				zoom.on = false
+				if zoomVisible() then
+					hideZoom()
+				end
+			else
+				zoom.on = true
+				save()
+				showZoom()
+			end
+		end
+
 		local rightTerm = function()
+			if zoom.on and not (termRight.bufnr and vim.api.nvim_buf_is_valid(termRight.bufnr)) then
+				zoom.on = false -- terminal went away; fall back to normal behaviour
+			end
+			if zoom.on then
+				if not zoomVisible() then
+					save()
+					showZoom()
+				elseif vim.api.nvim_get_current_win() == zoom.win then
+					hideZoom()
+				else
+					save()
+					vim.api.nvim_set_current_win(zoom.win)
+					vim.cmd("startinsert")
+				end
+				return
+			end
 			if termRight:is_open() then
 				if termRight:is_focused() then
 					ui:goto_previous()
@@ -289,6 +360,10 @@ return {
 		end
 
 		set({ "n" }, "<leader>ct", function()
+			if zoom.on then
+				zoom.on = false
+				hideZoom()
+			end
 			termRight:close()
 			termRight = term:new({ hidden = true, direction = "vertical" })
 		end, { desc = "Reset right terminal" })
@@ -300,6 +375,10 @@ return {
 		-- Persistent right term
 		for _, key in ipairs({ "<C-,>", "\\tr" }) do
 			set({ "n", "t" }, key, rightTerm, { desc = "Focus right terminal (or go back)" })
+		end
+
+		for _, key in ipairs({ "<C-;>", "\\tz" }) do
+			set({ "n", "t" }, key, toggleRightZoom, { desc = "Zoom right terminal (float toggle)" })
 		end
 
 		set({ "n" }, "<leader>tc", function()

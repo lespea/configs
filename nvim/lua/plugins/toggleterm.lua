@@ -238,7 +238,6 @@ return {
 			right = termRight,
 		}
 
-		local ui = require("toggleterm.ui")
 		local set = vim.keymap.set
 
 		set("n", "<leader>pb", function()
@@ -272,6 +271,42 @@ return {
 
 		local save = function()
 			vim.api.nvim_command([[update]])
+		end
+
+		-- `wincmd p` (toggleterm's goto_previous) is unreliable here: the "previous" window
+		-- is often a closed float or the Outline pane (edgy refocuses it on terminal enter).
+		-- Track the last real editing window instead.
+		local function isMainWin(win)
+			if not (win and vim.api.nvim_win_is_valid(win)) then
+				return false
+			end
+			local buf = vim.api.nvim_win_get_buf(win)
+			return vim.api.nvim_win_get_config(win).relative == "" and vim.bo[buf].buftype == ""
+		end
+
+		local lastMainWin = nil
+		vim.api.nvim_create_autocmd("WinLeave", {
+			group = vim.api.nvim_create_augroup("rightTermLastMainWin", { clear = true }),
+			callback = function()
+				local win = vim.api.nvim_get_current_win()
+				if isMainWin(win) then
+					lastMainWin = win
+				end
+			end,
+		})
+
+		local function goToMainWin()
+			if isMainWin(lastMainWin) then
+				vim.api.nvim_set_current_win(lastMainWin)
+				return
+			end
+			for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+				if isMainWin(win) then
+					vim.api.nvim_set_current_win(win)
+					return
+				end
+			end
+			vim.cmd("wincmd p")
 		end
 
 		-- Temporarily "zoom" the right term: show its buffer in a large float on top of
@@ -311,8 +346,10 @@ return {
 				vim.api.nvim_win_close(zoom.win, true)
 			end
 			zoom.win = nil
-			if zoom.prev and vim.api.nvim_win_is_valid(zoom.prev) then
+			if isMainWin(zoom.prev) then
 				vim.api.nvim_set_current_win(zoom.prev)
+			else
+				goToMainWin()
 			end
 		end
 
@@ -348,7 +385,7 @@ return {
 			end
 			if termRight:is_open() then
 				if termRight:is_focused() then
-					ui:goto_previous()
+					goToMainWin()
 				else
 					save()
 					termRight:focus()

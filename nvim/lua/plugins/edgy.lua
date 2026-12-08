@@ -7,7 +7,12 @@ local function open_right_term(focus)
 			term:open()
 			if not focus and vim.api.nvim_win_is_valid(saved_win) then
 				vim.schedule(function()
-					vim.api.nvim_set_current_win(saved_win)
+					if vim.api.nvim_win_is_valid(saved_win) then
+						vim.api.nvim_set_current_win(saved_win)
+						-- toggleterm queues a startinsert on open; don't let it carry over
+						-- into the window we're returning to.
+						vim.cmd("stopinsert")
+					end
 				end)
 			end
 		end
@@ -112,6 +117,11 @@ return {
 			group = vim.api.nvim_create_augroup("edgyKeepOutline", { clear = true }),
 			callback = function(ev)
 				if vim.bo[ev.buf].filetype ~= "toggleterm" then
+					return
+				end
+				-- Floating terminals (<C-.>, lazygit, zoomed right term) aren't part of the
+				-- edgy layout; refocusing Outline for them just causes flicker.
+				if vim.api.nvim_win_get_config(0).relative ~= "" then
 					return
 				end
 				vim.schedule(function()

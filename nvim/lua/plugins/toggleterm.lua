@@ -209,15 +209,8 @@ return {
 	config = function()
 		local events = require("neo-tree.events")
 
+		-- Right-term width is controlled by edgy (`options.right.size` in edgy.lua).
 		require("toggleterm").setup({
-			size = function(term)
-				if term.direction == "horizontal" then
-					return 15
-				elseif term.direction == "vertical" then
-					return vim.o.columns * 0.4
-				end
-			end,
-			persist_size = true,
 			auto_scroll = false, -- don't jump to bottom on output while reading scrollback
 			shell = "fish", -- nvim's 'shell' is bash; keep terminals on fish
 			on_close = function()
@@ -229,7 +222,11 @@ return {
 
 		local lazygit = term:new({ cmd = "lazygit", hidden = true, direction = "float" })
 		local termFloat = term:new({ hidden = true, direction = "float" })
-		local termRight = term:new({ hidden = true, direction = "vertical", newline_chr = "" })
+		-- newline_chr = "": the run commands below add their own "\n"
+		local function newRightTerm()
+			return term:new({ hidden = true, direction = "vertical", newline_chr = "" })
+		end
+		local termRight = newRightTerm()
 
 		-- Expose terminals globally for use in other configs (like edgy)
 		_G.my_terminals = {
@@ -259,12 +256,6 @@ return {
 				lazygit:toggle()
 				events.fire_event(events.GIT_EVENT)
 			end, { desc = "Toggle lazygit" })
-		end
-
-		for _, key in ipairs({ "<C-'>", "\\tv" }) do
-			set({ "n", "t" }, key, function()
-				termRight:toggle()
-			end, { desc = "Toggle vertical terminal" })
 		end
 
 		set({ "n", "t" }, "<S-Esc>", "<C-\\><C-n>", { desc = "Leave terminal mode" })
@@ -396,17 +387,57 @@ return {
 			end
 		end
 
+		for _, key in ipairs({ "<C-'>", "\\tv" }) do
+			set({ "n", "t" }, key, function()
+				if zoom.on then
+					if zoomVisible() then
+						hideZoom()
+					else
+						save()
+						showZoom()
+					end
+				else
+					termRight:toggle()
+				end
+			end, { desc = "Toggle vertical terminal" })
+		end
+
 		set({ "n" }, "<leader>ct", function()
 			if zoom.on then
 				zoom.on = false
 				hideZoom()
 			end
-			termRight:close()
-			termRight = term:new({ hidden = true, direction = "vertical" })
+			termRight:shutdown() -- kills the job too; close() would leave the old shell running
+			termRight = newRightTerm()
+			_G.my_terminals.right = termRight
 		end, { desc = "Reset right terminal" })
 
+		local CLEAR = "\x0c" -- Ctrl-L
+
+		-- Open the right term (if hidden) without moving focus away from the current window.
+		local function ensureRightOpen()
+			if termRight:is_open() then
+				return
+			end
+			local win = vim.api.nvim_get_current_win()
+			termRight:open()
+			if vim.api.nvim_win_is_valid(win) and win ~= vim.api.nvim_get_current_win() then
+				vim.api.nvim_set_current_win(win)
+				-- toggleterm may have queued a startinsert for the terminal; cancel it so it
+				-- doesn't land in the window we just returned to.
+				vim.schedule(function()
+					vim.cmd("stopinsert")
+				end)
+			end
+		end
+
+		local function sendRight(cmd)
+			ensureRightOpen()
+			termRight:send(cmd, true)
+		end
+
 		local function clearAndRun(cmd)
-			return "" .. cmd .. "\n"
+			return CLEAR .. cmd .. "\n"
 		end
 
 		-- Persistent right term
@@ -419,60 +450,44 @@ return {
 		end
 
 		set({ "n" }, "<leader>tc", function()
-			if termRight:is_open() then
-				termRight:send("", true)
-			end
+			sendRight(CLEAR)
 		end, { desc = "Clear right terminal" })
 
 		set({ "n" }, "<leader>rf", function()
-			if termRight:is_open() then
-				termRight:send(clearAndRun(";project fpFinder;run;"), true)
-			end
+			sendRight(clearAndRun(";project fpFinder;run;"))
 		end, { desc = "Run fpFinder" })
 
 		set({ "n" }, "<leader>rl", function()
-			if termRight:is_open() then
-				termRight:send(clearAndRun("\x1b[A"), true)
-			end
+			sendRight(clearAndRun("\x1b[A"))
 		end, { desc = "Run last command" })
 
 		set({ "n" }, "<leader>rj", function()
-			if termRight:is_open() then
-				termRight:send(clearAndRun("just"), true)
-			end
+			sendRight(clearAndRun("just"))
 		end, { desc = "Run just" })
 
 		set({ "n" }, "<leader>ri", function()
-			if termRight:is_open() then
-				termRight:send(clearAndRun("just lint"), true)
-			end
+			sendRight(clearAndRun("just lint"))
 		end, { desc = "Run just lint" })
 
 		set({ "n" }, "<leader>ru", function()
-			if termRight:is_open() then
-				termRight:send(clearAndRun(";project genLists;run;project fpFinder;"), true)
+			sendRight(clearAndRun(";project genLists;run;project fpFinder;"))
 
-				local delay = 8000
+			local delay = 8000
 
-				vim.defer_fn(function()
-					if not termFloat:is_open() then
-						termFloat:toggle()
-					end
-					termFloat:send("just all", false)
-				end, delay)
+			vim.defer_fn(function()
+				if not termFloat:is_open() then
+					termFloat:toggle()
+				end
+				termFloat:send(CLEAR .. "just all", false)
+			end, delay)
 
-				vim.defer_fn(function()
-					lazygit:toggle()
-				end, delay + 10000)
-			end
+			vim.defer_fn(function()
+				lazygit:toggle()
+			end, delay + 10000)
 		end, { desc = "Run gen rules" })
 
 		set({ "n" }, "<leader>rs", function()
-			if not termRight:is_open() then
-				termRight:open()
-			end
-
-			termRight:send(clearAndRun("sbt"), true)
+			sendRight(clearAndRun("sbt"))
 		end, { desc = "Run sbt" })
 	end,
 }

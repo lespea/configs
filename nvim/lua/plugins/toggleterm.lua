@@ -300,13 +300,43 @@ return {
 			vim.cmd("wincmd p")
 		end
 
-		-- Temporarily "zoom" the right term: show its buffer in a large float on top of
-		-- the layout (the edgy split stays put). While zoom mode is on, <C-,> hides/shows
-		-- the float instead of jumping to the split.
-		local zoom = { on = false, win = nil, prev = nil }
+		local zoom = { on = false, win = nil, prev = nil, splitHidden = false }
 
 		local function zoomVisible()
 			return zoom.win ~= nil and vim.api.nvim_win_is_valid(zoom.win)
+		end
+
+		-- Open the right term (if hidden) without moving focus away from the current window.
+		local function ensureRightOpen()
+			if termRight:is_open() or zoomVisible() then
+				return
+			end
+			local win = vim.api.nvim_get_current_win()
+			termRight:open()
+			if vim.api.nvim_win_is_valid(win) and win ~= vim.api.nvim_get_current_win() then
+				vim.api.nvim_set_current_win(win)
+				-- toggleterm may have queued a startinsert for the terminal; cancel it so it
+				-- doesn't land in the window we just returned to.
+				vim.schedule(function()
+					vim.cmd("stopinsert")
+				end)
+			end
+		end
+
+		-- Temporarily "zoom" the right term: show its buffer in a large float on top of
+		-- the layout. While zoom mode is on, <C-,> hides/shows the float instead of
+		-- jumping to the split.
+		-- Neovim sizes a terminal's pty to the max width/height of all windows showing it,
+		-- so the (taller) edgy split is hidden while the float is up; otherwise TUIs get
+		-- the split's height and their top rows are cut off in the float.
+		local function restoreSplit()
+			if not zoom.splitHidden then
+				return
+			end
+			zoom.splitHidden = false
+			if termRight.bufnr and vim.api.nvim_buf_is_valid(termRight.bufnr) then
+				ensureRightOpen()
+			end
 		end
 
 		local function showZoom()
@@ -316,6 +346,10 @@ return {
 			end
 			if not (termRight.bufnr and vim.api.nvim_buf_is_valid(termRight.bufnr)) then
 				termRight:open()
+			end
+			if termRight:is_open() then
+				termRight:close()
+				zoom.splitHidden = true
 			end
 			local width = math.floor(vim.o.columns * 0.92)
 			local height = math.floor((vim.o.lines - vim.o.cmdheight) * 0.88)
@@ -328,6 +362,14 @@ return {
 				border = "rounded",
 				title = " right term (zoomed) ",
 				title_pos = "center",
+			})
+			-- Also restore the split if the float is closed some other way (e.g. :q).
+			vim.api.nvim_create_autocmd("WinClosed", {
+				pattern = tostring(zoom.win),
+				once = true,
+				callback = function()
+					vim.schedule(restoreSplit)
+				end,
 			})
 			vim.cmd("startinsert")
 		end
@@ -342,6 +384,7 @@ return {
 			else
 				goToMainWin()
 			end
+			restoreSplit()
 		end
 
 		local function toggleRightZoom()
@@ -405,6 +448,7 @@ return {
 		set({ "n" }, "<leader>ct", function()
 			if zoom.on then
 				zoom.on = false
+				zoom.splitHidden = false -- about to shut it down; don't reopen the split
 				hideZoom()
 			end
 			termRight:shutdown() -- kills the job too; close() would leave the old shell running
@@ -413,23 +457,6 @@ return {
 		end, { desc = "Reset right terminal" })
 
 		local CLEAR = "\x0c" -- Ctrl-L
-
-		-- Open the right term (if hidden) without moving focus away from the current window.
-		local function ensureRightOpen()
-			if termRight:is_open() then
-				return
-			end
-			local win = vim.api.nvim_get_current_win()
-			termRight:open()
-			if vim.api.nvim_win_is_valid(win) and win ~= vim.api.nvim_get_current_win() then
-				vim.api.nvim_set_current_win(win)
-				-- toggleterm may have queued a startinsert for the terminal; cancel it so it
-				-- doesn't land in the window we just returned to.
-				vim.schedule(function()
-					vim.cmd("stopinsert")
-				end)
-			end
-		end
 
 		local function sendRight(cmd)
 			ensureRightOpen()

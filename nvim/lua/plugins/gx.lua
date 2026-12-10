@@ -4,9 +4,6 @@ return {
 		{ "gx", "<cmd>Browse<cr>", mode = { "n", "x" }, desc = "Open links" },
 	},
 	cmd = { "Browse" },
-	init = function()
-		vim.g.netrw_nogx = 1 -- disable netrw gx
-	end,
 	submodules = false, -- not needed, submodules are required only for tests
 
 	-- you can specify also another config if you want

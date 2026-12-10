@@ -18,8 +18,6 @@ local function opts_with_desc(base_opts, desc)
 	return result
 end
 
-set("n", "Q", "gqap", opts_with_desc(optRS, "Format paragraph"))
-
 -- Cleanup
 set("n", "<F9>", ":StripWhitespace<CR>", opts_with_desc(optR, "Strip whitespace"))
 set("n", "<F10>", ":set expandtab<CR>:retab<CR>", opts_with_desc(optR, "Convert tabs to spaces"))
@@ -40,8 +38,7 @@ set("n", "<C-p>", "", opts_with_desc(optRS, "Noop"))
 
 -- Copy/Paste
 set("n", "<C-S-V>", '"+p', opts_with_desc(optR, "Paste from system clipboard"))
-set("v", "<C-S-C>", '"+y', opts_with_desc(optR, "Copy to system clipboard"))
-set("v", "<leader>cy", '"+y', opts_with_desc(optR, "Copy to system clipboard"))
+set("v", { "<C-S-C>", "<leader>cy" }, '"+y', opts_with_desc(optR, "Copy to system clipboard"))
 set("n", "<leader>cq", '"+yi"', opts_with_desc(optR, "Copy inside quotes to clipboard"))
 set({ "n", "v" }, "<leader>cp", '"+p', opts_with_desc(optR, "Paste from system clipboard"))
 

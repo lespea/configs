@@ -5,22 +5,13 @@ local autocmd = vim.api.nvim_create_autocmd
 --------------------------
 --
 
--- Highlight on yank
+-- Highlight on yank / put
 local yankGrp = augroup("YankHighlight", { clear = true })
-autocmd("TextYankPost", {
+autocmd({ "TextYankPost", "TextPutPost" }, {
 	callback = function()
-		vim.hl.on_yank({ higroup = "IncSearch", timeout = 500, on_visual = true })
+		vim.hl.hl_op({ higroup = "IncSearch", timeout = 500, on_visual = true })
 	end,
 	group = yankGrp,
-})
-
-local bufSettingsGrp = augroup("Settings", { clear = true })
-
--- Check for updates
-autocmd("CursorHold", {
-	pattern = "*",
-	command = "checktime",
-	group = bufSettingsGrp,
 })
 
 -- Settings for filetypes:

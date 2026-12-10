@@ -24,7 +24,7 @@ opt.completeopt = "menuone,noinsert,noselect" -- Autocomplete options
 opt.foldenable = false -- Disable folding by default (use 'zi' to toggle)
 opt.foldlevel = 99 -- Start with all folds open when folding is enabled
 opt.foldmethod = "expr" -- Use expression for folding
-opt.foldexpr = "v:lua.vim.treesitter.foldexpr()" -- Modern treesitter folding
+opt.foldexpr = vim.treesitter.foldexpr -- Modern treesitter folding
 
 -- Setup windows shell
 if vim.fn.has("win32") ~= 0 then

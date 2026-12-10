@@ -41,6 +41,7 @@ require("lazy").setup({
 		rtp = {
 			-- builtin runtime plugins to skip (basenames from $VIMRUNTIME/plugin)
 			disabled_plugins = {
+				"dir", -- builtin directory browser (0.13); oil.nvim handles directories
 				"matchit",
 				"netrwPlugin",
 				"rplugin",

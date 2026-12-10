@@ -176,6 +176,10 @@ return {
 			color = { bg = colors.purple, fg = colors.bg, gui = "italic,bold" },
 		}
 
+		local lualine = require("lualine")
+		-- built once; the timer fires every frame while a request is running
+		local refresh_scheduled = vim.schedule_wrap(lualine.refresh)
+
 		local codeSpinner = require("lualine.component"):extend()
 
 		local spinner_symbols = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
@@ -195,19 +199,13 @@ return {
 					if request.match == "CodeCompanionRequestStarted" then
 						self.active_requests = self.active_requests + 1
 						if not self.timer:is_active() then
-							self.timer:start(
-								0,
-								spinner_frame_ms,
-								vim.schedule_wrap(function()
-									require("lualine").refresh()
-								end)
-							)
+							self.timer:start(0, spinner_frame_ms, refresh_scheduled)
 						end
 					else
 						self.active_requests = math.max(self.active_requests - 1, 0)
 						if self.active_requests == 0 then
 							self.timer:stop()
-							require("lualine").refresh()
+							lualine.refresh()
 						end
 					end
 				end,
@@ -222,7 +220,7 @@ return {
 			end
 		end
 
-		require("lualine").setup({
+		lualine.setup({
 			options = {
 				theme = theme,
 				ignore_focus = {

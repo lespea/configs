@@ -232,7 +232,8 @@ return {
 				},
 				group_empty_dirs = true, -- when true, empty folders will be grouped together
 				scan_mode = "deep",
-				hijack_netrw_behavior = "open_default", -- netrw disabled, opening a directory opens neo-tree
+				hijack_netrw_behavior = "disabled", -- oil.nvim handles opening directories
+				-- "open_default", -- netrw disabled, opening a directory opens neo-tree
 				-- in whatever position is specified in window.position
 				-- "open_current",  -- netrw disabled, opening a directory opens within the
 				-- window like netrw would, regardless of window.position
@@ -355,8 +356,7 @@ return {
 				},
 			})
 
-			vim.keymap.set({ "n" }, "\\", "<cmd>Neotree<cr>", { desc = "Focus Neo-tree" })
-			vim.keymap.set({ "n" }, ",tt", "<cmd>Neotree<cr>", { desc = "Focus Neo-tree" })
+			vim.keymap.set("n", { "\\", ",tt" }, "<cmd>Neotree<cr>", { desc = "Focus Neo-tree" })
 
 			require("neo-tree").setup(opts)
 		end,

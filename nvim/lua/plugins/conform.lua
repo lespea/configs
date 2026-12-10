@@ -1,27 +1,16 @@
 local pr = { "biome", "prettier", stop_after_first = true }
 
+local function format()
+	require("conform").format({ async = true })
+end
+
 return {
 	"stevearc/conform.nvim",
-	event = { "BufWritePre" },
-	cmd = { "ConformInfo" },
+	lazy = false, -- formatexpr (gq) is used constantly; load once at startup
 	keys = {
 		-- Whole-buffer format; `gq{motion}` also formats via conform (formatexpr below)
-		{
-			"<leader>F",
-			function()
-				require("conform").format({ async = true })
-			end,
-			mode = { "n", "x" },
-			desc = "Format buffer",
-		},
-		{
-			"\\f",
-			function()
-				require("conform").format({ async = true })
-			end,
-			mode = { "n", "x" },
-			desc = "Format buffer",
-		},
+		{ "<leader>F", format, mode = { "n", "x" }, desc = "Format buffer" },
+		{ "\\f", format, mode = { "n", "x" }, desc = "Format buffer" },
 	},
 	-- This will provide type hinting with LuaLS
 	---@module "conform"
@@ -101,8 +90,10 @@ return {
 			},
 		},
 	},
-	init = function()
-		-- If you want the formatexpr, here is the place to set it
-		vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
+	config = function(_, opts)
+		local conform = require("conform")
+		conform.setup(opts)
+		-- 0.13: expr options accept Lua functions, so reference it directly (no v:lua string eval)
+		vim.o.formatexpr = conform.formatexpr
 	end,
 }

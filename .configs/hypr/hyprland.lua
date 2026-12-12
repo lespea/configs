@@ -550,6 +550,9 @@ hl.window_rule({
 	render_unfocused = false,
 	tag = "-gaming",
 	content = "none",
+	-- GE-Proton 11-15's winewayland makes Battle.net's fixed-size login window request
+	-- maximize, then drop it when the configure doesn't fit, looping several times a second.
+	suppress_event = "maximize",
 })
 
 -- Steam draws its own toasts as XWayland windows pinned to the screen corner, ignoring

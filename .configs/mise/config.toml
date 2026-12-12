@@ -63,15 +63,16 @@ java = "temurin-27"
 "github:psampaz/go-mod-outdated"       = "latest"
 
 # Go repos
-"go:github.com/icholy/gomajor"            = "latest"
-"go:github.com/noperator/jqfmt/cmd/jqfmt" = "latest"
-"go:github.com/noperator/sol/cmd/sol"     = "latest"
-"go:golang.org/x/tools/gopls"             = "latest"
+"go:github.com/icholy/gomajor" = "latest"
+"go:golang.org/x/tools/gopls"  = "latest"
+
+# "go:github.com/noperator/jqfmt/cmd/jqfmt" = "latest"
+# "go:github.com/noperator/sol/cmd/sol"     = "latest"
 
 # Node tools
 "npm:@tailwindcss/language-server" = "latest"
 "npm:fish-lsp"                     = "latest"
-"npm:mcp-hub"                      = "latest"
+#"npm:mcp-hub"                      = "latest"
 "npm:prettier"                     = "latest"
 "npm:typescript"                   = "6"
 "npm:vscode-langservers-extracted" = "latest"

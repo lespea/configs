@@ -39,7 +39,7 @@ return {
 			vim.lsp.enable("rust_analyzer")
 			vim.lsp.enable("stylua")
 			vim.lsp.enable("tailwindcss")
-			vim.lsp.enable("taplo")
+			vim.lsp.enable("tombi")
 			vim.lsp.enable("templ")
 			vim.lsp.enable("tsc")
 

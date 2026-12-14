@@ -1,6 +1,5 @@
 [tools]
 # Complex
-"aqua:Myriad-Dreamin/tinymist" = "latest"
 "aqua:a-h/templ"               = "latest"
 "aqua:apache/maven"            = "latest"
 "aqua:astral-sh/ruff"          = "latest"
@@ -10,10 +9,11 @@
 "aqua:dprint/dprint"           = "latest"
 "aqua:duckdb/duckdb"           = "2"
 "aqua:gradle/gradle"           = "latest"
+"aqua:Myriad-Dreamin/tinymist" = "latest"
 "aqua:pnpm/pnpm"               = "latest"
 "aqua:rust-lang/rust-analyzer" = "latest"
 "aqua:skaji/relocatable-perl"  = "latest"
-"aqua:tamasfe/taplo"           = "latest"
+"aqua:tombi-toml/tombi"        = "latest"
 "github:dazld/r11y"            = "latest"
 "github:sbt/sbt"               = "2.1"
 "github:scalameta/scalafmt"    = "latest"
@@ -72,7 +72,7 @@ java = "temurin-27"
 # Node tools
 "npm:@tailwindcss/language-server" = "latest"
 "npm:fish-lsp"                     = "latest"
-#"npm:mcp-hub"                      = "latest"
+# "npm:mcp-hub"                      = "latest"
 "npm:prettier"                     = "latest"
 "npm:typescript"                   = "6"
 "npm:vscode-langservers-extracted" = "latest"
@@ -101,7 +101,7 @@ python.compile      = false
 python.uv_venv_auto = "create|source"
 
 env_cache           = true
-minimum_release_age = "2d"
+minimum_release_age = "3d"
 
 auto_install      = false
 use_versions_host = true

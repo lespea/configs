@@ -48,7 +48,7 @@ setup_single .ideavimrc
 setup_single .tmux.conf
 setup_single .ripgreprc
 
-BOTH_DIRS="alacritty atuin bat bottom broot btop fish ghostty htop kitty lazygit lsd mise mpv nushell pueue rmpc starship.toml taplo topgrade.d zellij"
+BOTH_DIRS="alacritty atuin bat bottom broot btop fish ghostty htop kitty lazygit lsd mise mpv nushell pueue rmpc starship.toml taplo tombi topgrade.d zellij"
 
 if [[ $(uname) == "Darwin" ]]; then
     CONF_DIRS="$BOTH_DIRS"

@@ -31,6 +31,13 @@ return {
 
 				lsp_gofumpt = true,
 
+				-- go.nvim's default cmd passes `-remote.debug=:0`. Since gopls v0.25.0,
+				-- debug addresses with an implicit host (":0") are rejected, so the
+				-- auto-spawned daemon dies and `-remote=auto` fails. Use an explicit host.
+				-- TODO: drop once go.nvim's default is fixed upstream.
+				gopls_cmd = { "gopls", "-remote.debug=localhost:0" },
+				gopls_remote_auto = true,
+
 				lsp_cfg = {
 					settings = {
 						gopls = {

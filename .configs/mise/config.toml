@@ -101,7 +101,7 @@ python.compile      = false
 python.uv_venv_auto = "create|source"
 
 env_cache           = true
-minimum_release_age = "2d"
+minimum_release_age = "3d"
 
 auto_install      = false
 use_versions_host = true

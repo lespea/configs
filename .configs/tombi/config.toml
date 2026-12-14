@@ -1,0 +1,14 @@
+# Global Tombi config (mirrors ~/.config/taplo/taplo.toml where possible).
+# Project-level tombi.toml / .tombi.toml / [tool.tombi] in pyproject.toml take precedence.
+#
+# Not mirrored (no global equivalent in tombi):
+#   reorder_keys / reorder_inline_tables -> tombi only sorts keys when a JSON schema
+#     asks for it (x-tombi-table-keys-order), or per file via a comment directive:
+#       # tombi: format.rules.table-keys-order = "ascending"
+#   array_auto_collapse = false -> tombi keeps multi-line arrays as written when
+#     they end with a trailing comma; no separate toggle.
+toml-version = "v1.0.0"
+
+[format.rules]
+key-value-equals-sign-alignment = true
+line-width                      = 120

@@ -13,11 +13,11 @@
 "aqua:pnpm/pnpm"               = "latest"
 "aqua:rust-lang/rust-analyzer" = "latest"
 "aqua:skaji/relocatable-perl"  = "latest"
-"aqua:tombi-toml/tombi"        = "latest"
 "github:dazld/r11y"            = "latest"
 "github:sbt/sbt"               = "2.1"
 "github:scalameta/scalafmt"    = "latest"
 "github:skim-rs/skim"          = "latest"
+"github:tombi-toml/tombi"      = { version = "latest", matching_regex = "^tombi-cli-" }
 
 # Simple
 age        = "latest"

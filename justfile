@@ -131,6 +131,7 @@ _fish-completions:
     comp mise  "mise completion fish"
     comp rg    "rg --generate complete-fish"
     comp tombi "tombi completion fish"
+    comp dayton "dayton update --completions fish"
 
     status=0
     for pid in "${pids[@]}"; do wait "$pid" || status=1; done

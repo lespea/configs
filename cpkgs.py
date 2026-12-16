@@ -425,6 +425,7 @@ def get_packages(limit: set[str]) -> list[PkgInfo]:
         ),
         PkgInfo("bandwhich"),
         PkgInfo("bottom"),
+        PkgInfo("cargo-xwin"),
         PkgInfo("gitui", locked=True),
         PkgInfo("jless"),
         # PkgInfo(

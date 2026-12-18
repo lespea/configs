@@ -540,20 +540,27 @@ add_gaming_rule("gaming-steam", { class = "steam_app.*" })
 -- Wine launchers (Ubisoft Connect, Battle.net, EA, Epic, GOG, ...) match the .exe rule
 -- above but are ordinary windows. Rules apply in order, so this undoes just the game
 -- treatment for them. Add classes as you meet them (`hyprctl clients` shows the class).
-hl.window_rule({
-	name = "launchers-not-games",
-	match = {
-		class = "(?i)^(upc|ubisoftconnect|ubisoft game launcher|battle\\.net|agent|eadesktop|ealauncher|epicgameslauncher|galaxyclient|rockstar|launcher|origin|eve-online|evemon)\\.exe$",
-	},
-	fullscreen = false,
-	idle_inhibit = "none",
-	render_unfocused = false,
-	tag = "-gaming",
-	content = "none",
-	-- GE-Proton 11-15's winewayland makes Battle.net's fixed-size login window request
-	-- maximize, then drop it when the configure doesn't fit, looping several times a second.
-	suppress_event = "maximize",
+local function add_not_game_rule(name, match_criteria)
+	hl.window_rule({
+		name = name,
+		match = match_criteria,
+		fullscreen = false,
+		idle_inhibit = "none",
+		render_unfocused = false,
+		tag = "-gaming",
+		content = "none",
+		-- GE-Proton 11-15's winewayland makes Battle.net's fixed-size login window request
+		-- maximize, then drop it when the configure doesn't fit, looping several times a second.
+		suppress_event = "maximize",
+	})
+end
+
+-- conhost: wine's console, e.g. the wineboot window on a prefix's first run
+add_not_game_rule("launchers-not-games", {
+	class = "(?i)^(upc|ubisoftconnect|ubisoft game launcher|battle\\.net|agent|eadesktop|ealauncher|epicgameslauncher|galaxyclient|rockstar|launcher|origin|eve-online|evemon|conhost)\\.exe$",
 })
+-- Under Steam/Proton the EVE launcher has the game's steam_app class; its title tells it apart.
+add_not_game_rule("eve-launcher-not-game", { class = "^steam_app_8500$", initial_title = "^EVE Launcher$" })
 
 -- Steam draws its own toasts as XWayland windows pinned to the screen corner, ignoring
 -- reserved space, so they land under the DMS bar. Lift them clear of the 40px strip.
@@ -582,7 +589,7 @@ hl.window_rule({
 hl.window_rule({
 	name = "tag-floating-dialogs",
 	match = {
-		initial_title = "(?i)^(.*(Extension:.*Bitwarden|open|choose files|save (as|to)|confirm to replace|file operation).*)$",
+		initial_title = "(?i)^(.*(open|choose files|save (as|to)|confirm to replace|file operation).*)$",
 	},
 	tag = "+floating",
 })
@@ -593,6 +600,34 @@ hl.window_rule({
 	suppress_event = "maximize",
 	float = true,
 })
+
+-- Firefox extension popouts (Bitwarden's passkey prompt) open titled "Mozilla Firefox", get
+-- their real title a few ms later, then ask to be maximized. Rules only see the initial
+-- title, so they're caught here instead: on the title change, and again on the maximize.
+local function is_popout(w)
+	return w
+		and w.class == "firefox-developer-edition"
+		and w.title:find("^Extension: %(Bitwarden") ~= nil
+end
+local function float_popout(w)
+	if not is_popout(w) then
+		return
+	end
+	-- a bare fullscreen "unset" leaves a maximized window alone; this clears either mode
+	local was_full = (w.fullscreen or 0) > 0
+	if was_full then
+		hl.dispatch(hl.dsp.window.fullscreen_state({ window = w, internal = 0, client = 0 }))
+	end
+	if not w.floating then
+		hl.dispatch(hl.dsp.window.float({ window = w, action = "set" }))
+	end
+	if was_full or not w.floating then
+		hl.dispatch(hl.dsp.window.resize({ window = w, x = 500, y = 720 }))
+		hl.dispatch(hl.dsp.window.center({ window = w }))
+	end
+end
+hl.on("window.title", float_popout)
+hl.on("window.fullscreen", float_popout)
 
 -- hl.window_rule({
 --     name             = "jetbrains-studio",

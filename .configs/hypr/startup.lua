@@ -32,6 +32,7 @@ local MON1, MON2 = "DP-1", "DP-2"
 
 -- class:    exact window class to wait for (and route)
 -- title:    optional exact title the window must also have before the task counts as up
+-- tiled:    only a tiled window counts (skips floating splash/updater windows); implied by title
 -- unit:     user service (without .service) that starts the app
 -- term:     a terminal running this fish command; fills in class and title
 -- nowindow: the app starts hidden (e.g. to the tray), so there's no window to wait for or
@@ -79,7 +80,8 @@ local tasks = {
 	{ id = "heroic", ws = 5, mon = MON1, class = "heroic", unit = "heroic" },
 	{ id = "slack", ws = 9, mon = MON2, class = "slack", unit = "slack", settle = 1000 },
 	{ id = "signal", ws = 9, mon = MON2, class = "signal", unit = "signal", settle = 1000 },
-	{ id = "discord", ws = 9, mon = MON2, class = "discord", unit = "discord" },
+	-- discord shows a floating splash (same class) for a few seconds before its main window
+	{ id = "discord", ws = 9, mon = MON2, class = "discord", unit = "discord", tiled = true },
 	{ id = "easyeffects", unit = "easyeffects", nowindow = true },
 	{ id = "nvtop", ws = 10, mon = MON2, term = "nvtop", settle = 500 },
 	{ id = "jtail", ws = 10, mon = MON2, term = "jtail", settle = 500 },
@@ -153,9 +155,12 @@ local function now_ms()
 	return ticks * TICK_MS
 end
 
--- A `title` also requires a tiled window, to skip steam's floating updater/login windows.
+-- `tiled` (or a `title`) skips floating windows: steam's updater/login, discord's splash.
 local function matches(t, w)
-	return w.class == t.class and (not t.title or (w.title == t.title and not w.floating))
+	if w.class ~= t.class or (t.title and w.title ~= t.title) then
+		return false
+	end
+	return not ((t.tiled or t.title) and w.floating)
 end
 
 function find(id)

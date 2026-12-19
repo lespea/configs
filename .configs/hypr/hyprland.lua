@@ -135,6 +135,9 @@ hl.config({
 		-- vrr = 3, -- no effect: per-monitor vrr = 1 in dms.outputs overrides it (VRR always on)
 		render_unfocused_fps = 60,
 		bell_sound = "none", -- still emits the socket2/lua bell event, just no sound
+		-- Let a restarted DMS re-acquire the session lock if the shell crashes while locked,
+		-- instead of leaving Hyprland's "lockscreen died" screen.
+		allow_session_lock_restore = true,
 	},
 
 	render = {

@@ -1,5 +1,7 @@
 [Unit]
 Description=Background Daemon Unit for Atuin-Daemon
+# Never give up: the default limit (5 starts in 10s) trips before RestartSteps finishes
+StartLimitIntervalSec=0
 
 [Service]
 ExecStart=%h/.cargo/bin/atuin daemon start
@@ -9,6 +11,8 @@ RestartMaxDelaySec=10
 Slice=background.slice
 # Extra Hardening
 SystemCallArchitectures=native
+# No io_uring; ENOSYS lets programs fall back (the default action would kill them)
+SystemCallFilter=~io_uring_setup:ENOSYS
 ProtectClock=yes
 ProtectKernelLogs=yes
 RestrictRealtime=yes

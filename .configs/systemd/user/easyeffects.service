@@ -11,6 +11,8 @@ Restart=no
 Slice=app-graphical.slice
 # Extra Hardening (Safe for GUI apps)
 SystemCallArchitectures=native
+# No io_uring; ENOSYS lets programs fall back (the default action would kill them)
+SystemCallFilter=~io_uring_setup:ENOSYS
 ProtectClock=yes
 ProtectKernelLogs=yes
 RestrictRealtime=yes

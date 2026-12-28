@@ -56,13 +56,16 @@ def get_run_info() -> tuple[os._Environ, bool]:
 
         env["CFLAGS"] = " ".join(cflags)
         env["CXXFLAGS"] = " ".join(cflags + ["-Wp,-D_GLIBCXX_ASSERTIONS"])
+        env["RUSTFLAGS"] = "-C strip=symbols -C target-cpu=native"
+
         if nix:
             env["LDFLAGS"] = "-Wl,-O1,--sort-common,--as-needed,-z,relro,-z,now"
         else:
             env["LDFLAGS"] = "-pie"
+            env["RUSTFLAGS"] += " -C link-arg=-fuse-ld=/opt/homebrew/bin/ld64.mold"
+
         env["LTOFLAGS"] = "-flto=auto"
         env["MAKEFLAGS"] = "-j20"
-        env["RUSTFLAGS"] = "-C link-args=-s -C target-cpu=native"
 
     # openssl-sys only supports OpenSSL 1.1/3.x; the system openssl is 4.x, so
     # build against the openssl-3 compat package when it's installed.

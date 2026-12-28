@@ -8,7 +8,7 @@ function tup
     end
 
     set -l runTop topgrade
-    if type -q mold
+    if set -q IS_ARCH and type -q mold
         set runTop mold --run $runTop
     end
 

@@ -1,6 +1,7 @@
 gui:
   language: "en"
   nerdFontsVersion: "3"
+  separateStagedAndUnstagedFiles: false
   scrollHeight: 10
   showNumstatInFilesView: true
   theme:

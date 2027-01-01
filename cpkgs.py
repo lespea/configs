@@ -417,6 +417,7 @@ def get_packages(limit: set[str]) -> list[PkgInfo]:
         PkgInfo("tailspin"),
         PkgInfo("tokei", features=["all"]),
         PkgInfo("trippy"),
+        PkgInfo("viu"),
         PkgInfo("vivid"),
         PkgInfo("watchexec-cli"),
         PkgInfo("zoxide"),

@@ -64,6 +64,14 @@ for dir in $CONF_DIRS; do
     setup_link "$CUR_DIR/.configs/$dir" "$HOME/.config/$dir"
 done
 
+# EasyEffects keeps presets in the data dir, next to state we don't track
+if [[ $(uname) != "Darwin" ]]; then
+    mkdir -p "$HOME/.local/share/easyeffects"
+    for dir in autoload input irs output; do
+        setup_link "$CUR_DIR/.configs/easyeffects/$dir" "$HOME/.local/share/easyeffects/$dir"
+    done
+fi
+
 # DMS 2.0 moved its config dir from DankMaterialShell to dms; keep the old name for pre-2.0 installs
 if [[ $(uname) != "Darwin" ]]; then
     setup_link dms "$HOME/.config/DankMaterialShell"
